@@ -38,7 +38,6 @@ export function UserTableMobile({
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       {users.map((user) => {
         const isSelf = user.id === currentUserId;
-        const isAdmin = user.role === 'admin';
 
         return (
           <div
@@ -98,14 +97,14 @@ export function UserTableMobile({
                 <button
                   type="button"
                   onClick={() => onTogglePermission(user, 'canEditPrice')}
-                  disabled={loading || isAdmin}
+                  disabled={loading}
                   className={`w-full py-1 rounded text-[11px] font-mono border transition-colors ${
-                    user.canEditPrice || isAdmin
+                    user.canEditPrice
                       ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
                       : 'bg-neutral-100 dark:bg-white/[0.04] text-neutral-500 border-neutral-200 dark:border-white/[0.06]'
                   }`}
                 >
-                  {user.canEditPrice || isAdmin ? 'Allowed' : 'Locked'}
+                  {user.canEditPrice ? 'Allowed' : 'Locked'}
                 </button>
               </div>
 
@@ -114,14 +113,14 @@ export function UserTableMobile({
                 <button
                   type="button"
                   onClick={() => onTogglePermission(user, 'canGiveDiscount')}
-                  disabled={loading || isAdmin}
+                  disabled={loading}
                   className={`w-full py-1 rounded text-[11px] font-mono border transition-colors ${
-                    user.canGiveDiscount || isAdmin
+                    user.canGiveDiscount
                       ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
                       : 'bg-neutral-100 dark:bg-white/[0.04] text-neutral-500 border-neutral-200 dark:border-white/[0.06]'
                   }`}
                 >
-                  {user.canGiveDiscount || isAdmin ? 'Allowed' : 'Locked'}
+                  {user.canGiveDiscount ? 'Allowed' : 'Locked'}
                 </button>
               </div>
 

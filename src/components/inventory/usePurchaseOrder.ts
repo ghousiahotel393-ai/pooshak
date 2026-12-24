@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { commitStockInToInventory } from '../../lib/stockInCommit';
 import { sonner } from '../../lib/sonner';
+import { can } from '../../lib/permissions';
 
 const ITEMS_PER_PAGE = 25;
 
@@ -13,8 +14,8 @@ export function usePurchaseOrder() {
   const appCategories = useInventoryStore(s => s.categories);
 
   const { profile } = useAuth();
-  // RBAC matrix: restock / PO ops = admin|manager
-  const isAdmin = profile?.role === 'admin' || profile?.role === 'manager';
+  // RBAC matrix: restock / PO ops = manage_po permission
+  const isAdmin = can(profile, 'manage_po');
 
   const [selectedSupplier, setSelectedSupplier] = useState<string>('All');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');

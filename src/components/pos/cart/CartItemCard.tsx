@@ -8,6 +8,7 @@ import { cn } from '../../../lib/utils';
 import { CartItemDiscountInput } from './CartItemDiscountInput';
 import { computeLineDiscount } from '../../../lib/lineDiscount';
 import { getExpiryStatus } from '../../../utils/expiryUtils';
+import { can } from '../../../lib/permissions';
 import { ProductThumb } from '../../../shared/ui/ProductThumb';
 
 interface CartItemCardProps {
@@ -39,7 +40,9 @@ export function CartItemCard({
   isFromBundle,
   baseQuantity,
 }: CartItemCardProps) {
-  const canViewExpiry = profile?.role === 'admin' || Boolean(profile?.canViewExpiry);
+  const canViewExpiry = can(profile, 'view_expiry');
+  const canEditPrice = can(profile, 'edit_price');
+  const canGiveDiscount = can(profile, 'give_discount');
   const hidePrices = item.bundleHideItemPrices === true;
   const [showDiscountInput, setShowDiscountInput] = useState(false);
   const [discountValue, setDiscountValue] = useState('');
@@ -172,10 +175,10 @@ export function CartItemCard({
                 />
               ) : (
                 <div
-                  onClick={() => profile?.canEditPrice && (setTempPrice(item.product.price.toString()), setIsEditingPrice(true))}
-                  className={cn('flex items-center gap-1 -ml-1 px-1 py-0.5 rounded-lg transition-all', profile?.canEditPrice && 'cursor-pointer hover:bg-emerald-50 dark:hover:bg-primary/10 active:scale-95 group/price')}
+                  onClick={() => canEditPrice && (setTempPrice(item.product.price.toString()), setIsEditingPrice(true))}
+                  className={cn('flex items-center gap-1 -ml-1 px-1 py-0.5 rounded-lg transition-all', canEditPrice && 'cursor-pointer hover:bg-emerald-50 dark:hover:bg-primary/10 active:scale-95 group/price')}
                 >
-                  <span className={cn('text-[12px] font-bold font-mono', item.product.price < item.product.cost ? 'text-rose-500' : profile?.canEditPrice ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-700 dark:text-neutral-300')}>
+                  <span className={cn('text-[12px] font-bold font-mono', item.product.price < item.product.cost ? 'text-rose-500' : canEditPrice ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-700 dark:text-neutral-300')}>
                     {formatCurrency(item.product.price, currency)}
                   </span>
                   {item.originalPrice !== undefined && Math.round(item.product.price) !== Math.round(item.originalPrice) && (
@@ -187,7 +190,7 @@ export function CartItemCard({
                       <span className={TYPOGRAPHY.costWarning}>Cost: {formatCurrency(item.product.cost, currency)}</span>
                     </div>
                   )}
-                  {profile?.canEditPrice && <EditIcon size="xs" className="text-primary/50 group-hover/price:text-primary transition-colors" />}
+                  {canEditPrice && <EditIcon size="xs" className="text-primary/50 group-hover/price:text-primary transition-colors" />}
                 </div>
               )}
 
@@ -236,7 +239,7 @@ export function CartItemCard({
           )}
           {!(isNested || isFromBundle) && (
             <div className="flex items-center gap-2 mt-1">
-              {profile?.canGiveDiscount && (
+              {canGiveDiscount && (
                 <button
                   onClick={() => setShowDiscountInput(!showDiscountInput)}
                   className={cn(
@@ -248,7 +251,7 @@ export function CartItemCard({
                   %
                 </button>
               )}
-              {profile?.canGiveDiscount && item.discount > 0 && (
+              {canGiveDiscount && item.discount > 0 && (
                 <button
                   onClick={clearItemDiscount}
                   className="w-11 h-11 flex items-center justify-center text-primary hover:text-red-500 hover:bg-rose-500/10 rounded-full transition-colors"
@@ -257,7 +260,7 @@ export function CartItemCard({
                   <CloseIcon size="xs" />
                 </button>
               )}
-              {profile?.canEditPrice && (
+              {canEditPrice && (
                 <button
                   onClick={() => {
                     setTempPrice(item.product.price.toString());

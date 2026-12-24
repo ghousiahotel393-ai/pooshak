@@ -11,14 +11,15 @@ import {
 } from '../../../lib/backup/cloudBackupService';
 import { sonner } from '../../../lib/sonner';
 import { formatAppDateTime } from '../../../lib/dateUtils';
+import { can } from '../../../lib/permissions';
 
 export function CloudBackupCard() {
   const currentUser = useUsersStore(s => s.currentUser);
   const [config, setConfig] = useState<CloudBackupConfig>(getCloudBackupConfig());
   const [isUploading, setIsUploading] = useState(false);
 
-  // Strictly visible to Root Admin only
-  if (currentUser?.role !== 'admin') {
+  // Permission-driven (admin default; overridable per user)
+  if (!can(currentUser, 'manage_settings')) {
     return null;
   }
 

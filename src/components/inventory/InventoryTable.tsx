@@ -55,14 +55,13 @@ export function InventoryTable({
   ITEMS_PER_PAGE,
   onPageChange,
   onPageSizeChange,
-  isAdmin,
   profile,
   canEditProduct,
   canViewExpiry,
 }: InventoryTableProps) {
   const appSettings = useSettingsStore(s => s.settings);
   // RBAC: cost/profit figures are visible to admin|manager only (view_profit)
-  const showCost = isAdmin || can(profile?.role, 'view_profit');
+  const showCost = can(profile, 'view_profit');
 
   const isAllCurrentPageSelected = paginatedProducts.length > 0 && paginatedProducts.every(p => selectedProductIds.includes(p.id));
   const isSomeCurrentPageSelected = !isAllCurrentPageSelected && paginatedProducts.some(p => selectedProductIds.includes(p.id));

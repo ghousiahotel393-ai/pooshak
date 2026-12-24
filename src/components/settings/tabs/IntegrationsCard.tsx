@@ -5,6 +5,7 @@ import { Card } from '../../../shared/ui/Card';
 import { sonner } from '../../../lib/sonner';
 import { getPexelsKey, savePexelsKey, testPexelsKey, maskKey } from '../../../lib/services/integrationSettingsService';
 import { useUsersStore } from '../../../stores';
+import { can } from '../../../lib/permissions';
 
 /**
  * Integrations card — image search (Pexels) API key. Admin only. The key is saved as one atomic
@@ -12,7 +13,7 @@ import { useUsersStore } from '../../../stores';
  */
 export function IntegrationsCard() {
   const currentUser = useUsersStore((s) => s.currentUser);
-  const isAdmin = (currentUser?.role || '') === 'admin';
+  const isAdmin = can(currentUser, 'manage_settings');
 
   const [saved, setSaved] = React.useState<string | null>(null);
   const [input, setInput] = React.useState('');

@@ -81,14 +81,14 @@ export function UserTableDesktop({
                   <button
                     type="button"
                     onClick={() => onTogglePermission(user, 'canEditPrice')}
-                    disabled={loading || user.role === 'admin'}
+                    disabled={loading}
                     className={`px-2 py-0.5 rounded text-[11px] font-mono border transition-colors ${
-                      user.canEditPrice || user.role === 'admin'
+                      user.canEditPrice
                         ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
                         : 'bg-neutral-100 dark:bg-white/[0.04] text-neutral-500 border-neutral-200 dark:border-white/[0.06]'
                     }`}
                   >
-                    {user.canEditPrice || user.role === 'admin' ? 'Allowed' : 'Locked'}
+                    {user.canEditPrice ? 'Allowed' : 'Locked'}
                   </button>
                 </td>
 
@@ -96,14 +96,14 @@ export function UserTableDesktop({
                   <button
                     type="button"
                     onClick={() => onTogglePermission(user, 'canGiveDiscount')}
-                    disabled={loading || user.role === 'admin'}
+                    disabled={loading}
                     className={`px-2 py-0.5 rounded text-[11px] font-mono border transition-colors ${
-                      user.canGiveDiscount || user.role === 'admin'
+                      user.canGiveDiscount
                         ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
                         : 'bg-neutral-100 dark:bg-white/[0.04] text-neutral-500 border-neutral-200 dark:border-white/[0.06]'
                     }`}
                   >
-                    {user.canGiveDiscount || user.role === 'admin' ? 'Allowed' : 'Locked'}
+                    {user.canGiveDiscount ? 'Allowed' : 'Locked'}
                   </button>
                 </td>
 

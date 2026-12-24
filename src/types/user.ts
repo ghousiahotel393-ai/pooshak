@@ -24,6 +24,8 @@ export interface User {
   canEditSale: boolean;
   canViewExpiry?: boolean;
   requirePinOnSale?: boolean;
+  /** Effective per-user permission map (role defaults + overrides), full Permission keys. */
+  permissions?: Record<string, boolean>;
   active: boolean;
   lastLogin?: Date;
   avatar?: string;

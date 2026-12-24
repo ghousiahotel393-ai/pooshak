@@ -3,13 +3,14 @@ import { useUsersStore } from '../../../stores';
 import { runReconciliation } from '../../../lib/services/reconciliationService';
 import { Activity, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import { Button } from '../../../shared/ui';
+import { can } from '../../../lib/permissions';
 
 export const LedgerHealth: React.FC = () => {
   const currentUser = useUsersStore(s => s.currentUser);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
 
-  if (currentUser?.role !== 'admin') return null;
+  if (!can(currentUser, 'manage_settings')) return null;
 
   const run = async () => {
     setLoading(true);

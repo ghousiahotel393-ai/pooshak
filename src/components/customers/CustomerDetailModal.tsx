@@ -23,7 +23,6 @@ export function CustomerDetailModal({ customer: initialCustomer, onClose }: Cust
   const appSales = useSalesStore(s => s.sales);
   const appSettings = useSettingsStore(s => s.settings);
   const currentUser = useUsersStore(s => s.currentUser);
-  const userRole = currentUser?.role || 'cashier';
   const [activeTab, setActiveTab] = useState<'details' | 'transactions' | 'ledger'>('details');
   const [viewingTransaction, setViewingTransaction] = useState<Sale | null>(null);
   const [showReceivePayment, setShowReceivePayment] = useState(false);
@@ -49,7 +48,7 @@ export function CustomerDetailModal({ customer: initialCustomer, onClose }: Cust
 
   const footer = (
     <div className="flex items-center gap-2 w-full font-mono text-[12px]">
-      {can(userRole, 'receive_payment') && (
+      {can(currentUser, 'receive_payment') && (
         <button
           type="button"
           onClick={() => setShowReceivePayment(true)}

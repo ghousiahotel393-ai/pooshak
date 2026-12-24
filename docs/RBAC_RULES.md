@@ -405,6 +405,13 @@ SALESMAN → Sales/customer permissions
 
 Permissions are binary: ALLOW / DENY. No approval workflow, no amount-based thresholds, no async approval queues, no `PENDING_APPROVAL` state, unless explicitly introduced later as a separate requirement.
 
+**Per-user overrides (all permissions, all roles):** every `Permission` in the catalog
+(`src/lib/permissions.ts`, grouped in `src/lib/permissionCatalog.ts`) can be explicitly toggled
+per user for any role in Users → Edit Staff Member. Resolution order:
+`explicit user override → role default`. Stored in `staff_users.permissions` (JSON, synced),
+legacy camelCase flags are kept in sync for backward compatibility. Unknown role/permission
+always DENIES (`tests/permissions.test.mjs`).
+
 ---
 
 # 28 — OPTIONAL USER OVERRIDES

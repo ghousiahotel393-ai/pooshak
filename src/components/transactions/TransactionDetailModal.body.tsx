@@ -37,12 +37,12 @@ export function TransactionDetailModal({ transaction, allTransactions, onNavigat
   const appProducts = useProductsStore(s => s.products);
   const appUsers = useUsersStore(s => s.users);
   const { profile: userProfile } = useAuth();
-  // RBAC matrix: refund = admin|manager|cashier(limited); edit/delete = admin|manager
-  const isAdmin = userProfile?.role === 'admin' || userProfile?.role === 'manager';
-  const canRefund = can(userProfile?.role, 'refund_sale');
+  // RBAC matrix: refund = refund_sale permission (admin|manager|cashier limited by default)
+  const isAdmin = can(userProfile, 'view_profit');
+  const canRefund = can(userProfile, 'refund_sale');
   const profile = {
-    canEditSale: !!userProfile?.canEditSale,
-    canDeleteSale: !!userProfile?.canDeleteSale,
+    canEditSale: can(userProfile, 'edit_sale'),
+    canDeleteSale: can(userProfile, 'delete_sale'),
   };
 
   const [currentSale, setCurrentSale] = useState<Sale>(transaction);

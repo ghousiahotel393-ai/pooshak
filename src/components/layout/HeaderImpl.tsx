@@ -81,8 +81,7 @@ export function Header({
   };
 
   const getNavigationItems = () => {
-    const role = appCurrentUser?.role;
-    return MAIN_NAV_ITEMS.filter(item => !item.permission || can(role, item.permission));
+    return MAIN_NAV_ITEMS.filter(item => !item.permission || can(appCurrentUser, item.permission));
   };
 
   const navigationItems = getNavigationItems();

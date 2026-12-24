@@ -8,6 +8,7 @@ import { formatCurrency, getCurrencySymbol } from '../../../lib/currencies';
 import { Modal } from '../../../shared/ui/Modal';
 import { CartActions } from './CartActions';
 import { cn } from '../../../lib/utils';
+import { can } from '../../../lib/permissions';
 
 interface CartFooterProps {
   subtotal: number;
@@ -50,6 +51,7 @@ export function CartFooter({
   const appSelectedCustomer = useCartStore(s => s.selectedCustomer);
   const appDiscounts = useAppStore(s => s.discounts);
   const { profile } = useAuth();
+  const canGiveDiscount = can(profile, 'give_discount');
   const showDiscount = appSettings.receiptShowDiscount !== false &&
     !appCart.some(item => item.bundleHideItemPrices === true || item.bundle_hide_item_prices === true);
 
@@ -101,7 +103,7 @@ export function CartFooter({
                 onClick={() =>
                   useCartStore.getState().updateSalesTab({ id: appActiveSalesTab, updates: { billDiscountType: type } })
                 }
-                disabled={!profile?.canGiveDiscount}
+                disabled={!canGiveDiscount}
                 className={`flex items-center justify-center min-w-[28px] h-[26px] px-1.5 text-[11px] font-mono rounded transition-colors ${appBillDiscountType === type
                   ? 'bg-white dark:bg-surface text-neutral-900 dark:text-white border border-neutral-200 dark:border-white/[0.08]'
                   : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
@@ -118,7 +120,7 @@ export function CartFooter({
               value={billDiscountInput}
               dir="ltr"
               inputMode="decimal"
-              disabled={!profile?.canGiveDiscount}
+              disabled={!canGiveDiscount}
               onChange={(e) => {
                 const raw = e.target.value;
                 if (!/^\d*\.?\d*$/.test(raw)) return;
@@ -142,7 +144,7 @@ export function CartFooter({
             )}
           </div>
 
-          {profile?.canGiveDiscount && appBillDiscountValue > 0 && (
+          {canGiveDiscount && appBillDiscountValue > 0 && (
             <button
               onClick={() => {
                 setBillDiscountInput('');
@@ -155,7 +157,7 @@ export function CartFooter({
             </button>
           )}
 
-          {profile?.canGiveDiscount && (
+          {canGiveDiscount && (
             <button
               onClick={() => {
                 const promos = appDiscounts.filter((d: any) => d.active);

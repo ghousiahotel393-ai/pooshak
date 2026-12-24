@@ -3,6 +3,7 @@ import { sonner } from '../../../lib/sonner';
 import { useProductsStore } from '../../../stores';
 import { newOperationId } from '../../../data';
 import { Product } from '../../../types';
+import { can } from '../../../lib/permissions';
 import type { ProductFormData } from './useProductForm';
 
 
@@ -43,9 +44,8 @@ export function useProductSubmit({
   const operationIdRef = useRef<string | null>(null);
 
   const handleSubmit = async () => {
-    const role = appCurrentUser?.role;
-    if (role === 'cashier') {
-      await sonner.alert('Permission Denied', 'Cashiers are not allowed to add or modify products.');
+    if (!can(appCurrentUser, 'manage_products')) {
+      await sonner.alert('Permission Denied', 'You do not have permission to add or modify products.');
       return;
     }
 

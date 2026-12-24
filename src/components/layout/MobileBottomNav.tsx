@@ -11,7 +11,6 @@ export function MobileBottomNav({ onShowMenu }: MobileBottomNavProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const appCurrentUser = useUsersStore((s) => s.currentUser);
-  const role = appCurrentUser?.role;
 
   const navItems = [
     { id: 'pos', label: 'POS', realIcon: 'pos' as const, perm: 'view_pos' as const },
@@ -20,7 +19,7 @@ export function MobileBottomNav({ onShowMenu }: MobileBottomNavProps) {
     { id: 'customers', label: 'Clients', realIcon: 'customers' as const, perm: 'view_customers' as const },
   ];
 
-  const visibleItems = navItems.filter((item) => can(role, item.perm));
+  const visibleItems = navItems.filter((item) => can(appCurrentUser, item.perm));
 
   return (
     <nav

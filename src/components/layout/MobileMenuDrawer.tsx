@@ -198,7 +198,7 @@ export function MobileMenuDrawer({
               </span>
             </button>
 
-            {can(appCurrentUser?.role, 'view_settings') && (
+            {can(appCurrentUser, 'view_settings') && (
               <button
                 type="button"
                 onClick={() => {

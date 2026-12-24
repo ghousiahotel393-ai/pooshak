@@ -1,4 +1,5 @@
 import { RealIconName } from '../icons/realIcons';
+import type { Permission } from '../../lib/permissions';
 
 /**
  * 🧭 Centralized Navigation & Tabs Registry
@@ -11,7 +12,7 @@ export interface NavTabItem {
   label: string;
   realIcon: RealIconName;
   color?: string;
-  permission?: string;
+  permission?: Permission;
 }
 
 // ── 1. Main Header & Mobile Drawer Navigation Tabs ──────────────────────────

@@ -5,12 +5,14 @@ import { Salesman } from '../../types';
 import { SharedSearchBar } from '../../shared/modules/search-and-list';
 import { Badge, Button, EmptyState, Pagination, usePagination } from '../../shared/ui';
 import { salesmenService } from '../../lib/services';
+import { can } from '../../lib/permissions';
 import { SalesmanModal } from './SalesmanModal';
 import { sonner } from '../../lib/sonner';
 
 export function SalesmanManager() {
   const appSalesmen = useUsersStore(s => s.salesmen);
-const appCurrentUser = useUsersStore(s => s.currentUser);
+  const appCurrentUser = useUsersStore(s => s.currentUser);
+  const canManageUsers = can(appCurrentUser, 'manage_users');
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingSalesman, setEditingSalesman] = useState<Salesman | null>(null);
@@ -83,7 +85,7 @@ const appCurrentUser = useUsersStore(s => s.currentUser);
           </div>
         </div>
 
-        {appCurrentUser?.role === 'admin' && (
+        {canManageUsers && (
           <Button
             onClick={handleAdd}
             variant="primary"
@@ -145,7 +147,7 @@ const appCurrentUser = useUsersStore(s => s.currentUser);
                     </Badge>
                   </td>
                   <td className="px-3.5 whitespace-nowrap text-right">
-                    {appCurrentUser?.role === 'admin' && (
+                    {canManageUsers && (
                       <div className="flex items-center justify-end gap-1">
                         <Button
                           variant="ghost"
@@ -180,7 +182,7 @@ const appCurrentUser = useUsersStore(s => s.currentUser);
                       subtext={searchTerm ? "Try adjusting your search terms" : "Add your first salesman to get started"}
                       className="!p-0"
                       action={
-                        !searchTerm && appCurrentUser?.role === 'admin' ? (
+                        !searchTerm && canManageUsers ? (
                           <Button size="sm" variant="primary" onClick={handleAdd}>
                             <Plus className="h-3.5 w-3.5 mr-1" />
                             {"Add Salesman"}
@@ -230,7 +232,7 @@ const appCurrentUser = useUsersStore(s => s.currentUser);
                     </Badge>
                   </div>
 
-                  {appCurrentUser?.role === 'admin' && (
+                  {canManageUsers && (
                     <div className="pt-2 border-t border-neutral-100 dark:border-white/[0.06] flex items-center justify-end gap-1">
                       <Button
                         variant="ghost"

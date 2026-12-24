@@ -8,6 +8,7 @@ import { BarcodeGenerator, clearPersistedBarcodeState } from '../BarcodeGenerato
 import { sonner } from '../../../lib/sonner';
 import { useSettingsStore } from '../../../stores';
 import { useBarcodeScanner } from '../../../hooks/useBarcodeScanner';
+import { can } from '../../../lib/permissions';
 import { CameraScanner } from '../../../shared/ui/CameraScanner';
 import { normalizeBarcodeValue } from '../../../utils/barcode';
 import { formatCurrency } from '../../../lib/currencies';
@@ -39,7 +40,7 @@ export function ProductsList({
 }: Props) {
   const appSettings = useSettingsStore(s => s.settings);
 
-  const canViewExpiry = isAdmin || Boolean(profile?.canViewExpiry);
+  const canViewExpiry = can(profile, 'view_expiry');
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');

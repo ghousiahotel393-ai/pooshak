@@ -51,7 +51,8 @@ export type Permission =
   | 'receive_payment'     // receive customer payment against balance
   | 'view_customer_ledger'// view full ledger history per customer
   | 'adjust_ledger'       // manual ledger adjustment (Admin/Manager only)
-  | 'view_credit_report'; // outstanding customers report
+  | 'view_credit_report' // outstanding customers report
+  | 'view_expiry';       // view expiry dates & expiry alerts
 
 // Role -> action -> allowed. `true` everywhere for admin.
 export const PERMISSIONS: Record<Role, Record<Permission, boolean>> = {
@@ -92,6 +93,7 @@ export const PERMISSIONS: Record<Role, Record<Permission, boolean>> = {
     view_customer_ledger: true,
     adjust_ledger: true,
     view_credit_report: true,
+    view_expiry: true,
   },
   manager: {
     view_pos: true,
@@ -130,6 +132,7 @@ export const PERMISSIONS: Record<Role, Record<Permission, boolean>> = {
     view_customer_ledger: true,
     adjust_ledger: true,   // managers can adjust
     view_credit_report: true,
+    view_expiry: true,
   },
   cashier: {
     view_pos: true,
@@ -168,6 +171,7 @@ export const PERMISSIONS: Record<Role, Record<Permission, boolean>> = {
     view_customer_ledger: true,
     adjust_ledger: false,  // adjustment = admin/manager only
     view_credit_report: false,
+    view_expiry: true,
   },
   salesman: {
     view_pos: true,
@@ -206,17 +210,106 @@ export const PERMISSIONS: Record<Role, Record<Permission, boolean>> = {
     view_customer_ledger: false,
     adjust_ledger: false,
     view_credit_report: false,
+    view_expiry: false,
   },
 };
 
+// ── Per-user permission overrides ──────────────────────────────────────────
+// Every Permission above can be overridden per user (any role) in
+// staff_users.permissions. Resolution order: explicit override → role default.
+// Unknown role / unknown permission => DENY (fail-closed).
+
+export type PermissionOverrides = Partial<Record<Permission, boolean>>;
+
+export type PermissionPrincipal =
+  | string
+  | { role?: string | null; permissions?: Record<string, any> | null }
+  | null
+  | undefined;
+
+/** Legacy camelCase privilege flags persisted alongside the new permission keys. */
+export const LEGACY_FLAG_TO_PERMISSION: Record<string, Permission> = {
+  canEditPrice: 'edit_price',
+  canEditProduct: 'manage_products',
+  canGiveDiscount: 'give_discount',
+  canDeleteSale: 'delete_sale',
+  canViewProfit: 'view_profit',
+  canManageStock: 'manage_stock',
+  canManagePO: 'manage_po',
+  canViewRecords: 'view_records',
+  canEditSale: 'edit_sale',
+  canViewExpiry: 'view_expiry',
+};
+
+export const ALL_PERMISSIONS = Object.keys(PERMISSIONS.admin) as Permission[];
+
+/** Role defaults as a fresh map (all false for an unknown role). */
+export function roleDefaultPermissions(role: string | undefined | null): Record<Permission, boolean> {
+  const defaults = PERMISSIONS[role as Role];
+  if (!defaults) {
+    return Object.fromEntries(ALL_PERMISSIONS.map((p) => [p, false])) as Record<Permission, boolean>;
+  }
+  return { ...defaults };
+}
+
 /**
- * Authoritative check. Unknown/empty role => DENY (fail-closed, MASTER §2.1.3).
+ * Effective permissions = role defaults overridden by explicit per-user values.
+ * Accepts both the unified Permission keys and legacy camelCase flag aliases so
+ * previously-saved staff_users.permissions rows keep working without migration.
  */
-export function can(role: string | undefined | null, action: Permission): boolean {
-  if (!role) return false;
-  const r = role as Role;
-  if (!(r in PERMISSIONS)) return false;
-  return PERMISSIONS[r][action] === true;
+export function resolvePermissions(
+  role: string | undefined | null,
+  overrides?: Record<string, any> | null
+): Record<Permission, boolean> {
+  const effective = roleDefaultPermissions(role);
+  if (!overrides || typeof overrides !== 'object') return effective;
+  for (const key of ALL_PERMISSIONS) {
+    if (typeof overrides[key] === 'boolean') effective[key] = overrides[key];
+  }
+  for (const [legacyKey, permKey] of Object.entries(LEGACY_FLAG_TO_PERMISSION)) {
+    if (typeof overrides[permKey] !== 'boolean' && typeof overrides[legacyKey] === 'boolean') {
+      effective[permKey] = overrides[legacyKey];
+    }
+  }
+  return effective;
+}
+
+/** Derive the legacy camelCase flags from an effective Permission map. */
+export function legacyFlagsFromPermissions(
+  permissions: Record<string, boolean>
+): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  for (const [legacyKey, permKey] of Object.entries(LEGACY_FLAG_TO_PERMISSION)) {
+    out[legacyKey] = permissions[permKey] === true;
+  }
+  return out;
+}
+
+export function isPermission(value: any): value is Permission {
+  return typeof value === 'string' && (ALL_PERMISSIONS as string[]).includes(value);
+}
+
+/**
+ * Authoritative check. Accepts either a role string (legacy call sites) or a
+ * user object carrying its effective `permissions` map. Unknown/empty => DENY.
+ */
+export function can(principal: PermissionPrincipal, action: Permission): boolean {
+  if (!principal) return false;
+  if (typeof principal === 'string') {
+    const defaults = PERMISSIONS[principal as Role];
+    return defaults ? defaults[action] === true : false;
+  }
+  const map = principal.permissions && typeof principal.permissions === 'object'
+    ? principal.permissions
+    : null;
+  if (map) {
+    if (typeof map[action] === 'boolean') return map[action];
+    for (const [legacyKey, permKey] of Object.entries(LEGACY_FLAG_TO_PERMISSION)) {
+      if (permKey === action && typeof map[legacyKey] === 'boolean') return map[legacyKey];
+    }
+  }
+  const defaults = PERMISSIONS[principal.role as Role];
+  return defaults ? defaults[action] === true : false;
 }
 
 export function isRole(value: any): value is Role {

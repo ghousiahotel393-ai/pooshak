@@ -58,7 +58,7 @@ export function ReportHeader({
 
       {/* Tactile Apple Segmented Pills for Reports Tabs */}
       <ScrollableTabBar>
-        {REPORTS_TABS.filter(_tab => can(appCurrentUser?.role, 'view_reports')).map(tab => {
+        {REPORTS_TABS.filter(_tab => can(appCurrentUser, 'view_reports')).map(tab => {
           const isActive = reportType === tab.id;
           return (
             <button

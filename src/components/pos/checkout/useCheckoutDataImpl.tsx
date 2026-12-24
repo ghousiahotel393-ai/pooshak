@@ -7,6 +7,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { usePOSKeyboard } from '../../../hooks/usePOSKeyboard';
 import { useCheckoutPayment } from './useCheckoutPayment';
 import { computeQuickAmounts } from './checkoutUtils';
+import { can } from '../../../lib/permissions';
 
 export function useCheckoutData(onClose: () => void, onComplete: (sale: Sale) => void) {
   const appSettings = useSettingsStore(s => s.settings);
@@ -248,6 +249,8 @@ export function useCheckoutData(onClose: () => void, onComplete: (sale: Sale) =>
     if (!appSettings.enableCreditSales) return false;
     // A real customer must be selected (not null, not empty object)
     if (!appSelectedCustomer?.id) return false;
+    // Credit sale permission (per-user override aware)
+    if (!can(profile, 'credit_sale')) return false;
     // Cashier role restriction check
     const role = profile?.role || 'cashier';
     if (role === 'cashier' && !appSettings.cashierCanCredit) return false;

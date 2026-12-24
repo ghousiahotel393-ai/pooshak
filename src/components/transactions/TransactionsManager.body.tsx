@@ -5,6 +5,7 @@ import { ChevronLeft } from 'lucide-react';
 import { useApp } from '../../context/SupabaseAppContext';
 import { useAuth } from '../../context/AuthContext';
 import { getTimezone } from '../../lib/dateUtils';
+import { can } from '../../lib/permissions';
 import { getCurrencySymbol } from '../../lib/currencies';
 import { Sale } from '../../types';
 import { ReceiptPrint } from '../pos/ReceiptPrint';
@@ -30,8 +31,8 @@ export function TransactionsManager() {
   const appCustomers = useCustomersStore(s => s.customers);
   const { loadMoreSales } = useApp();
   const { profile } = useAuth();
-  // admin/manager see cost+profit export columns; cashier limited (RBAC matrix)
-  const isAdmin = profile?.role === 'admin' || profile?.role === 'manager';
+  // Profit/cost columns + export require view_profit (admin/manager by default, overridable per user)
+  const isAdmin = can(profile, 'view_profit');
   const timezone = getTimezone(appSettings.country);
   const { retailEnabled, wholesaleEnabled } = appSettings;
   const showRetail = retailEnabled !== false;
@@ -183,8 +184,8 @@ export function TransactionsManager() {
     currentPage * ITEMS_PER_PAGE
   );
 
-  const canEditSale = isAdmin || profile?.canEditSale;
-  const canDeleteSale = isAdmin || profile?.canDeleteSale;
+  const canEditSale = can(profile, 'edit_sale');
+  const canDeleteSale = can(profile, 'delete_sale');
 
   const exportColumns = useMemo(() => buildExportColumns(isAdmin), [isAdmin]);
   const exportRows = useMemo(() => buildExportRows(filteredTransactions, appCustomers, appUsers, isAdmin, appSettings.country, appSettings.timezone), [filteredTransactions, appCustomers, appUsers, isAdmin, appSettings.country, appSettings.timezone]);

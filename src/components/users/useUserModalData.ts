@@ -4,6 +4,7 @@ import { User as UserType } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { usersService } from '../../lib/services';
 import { sonner } from '../../lib/sonner';
+import { legacyFlagsFromPermissions, resolvePermissions } from '../../lib/permissions';
 
 export type UserRole = 'admin' | 'manager' | 'cashier' | 'salesman';
 
@@ -15,6 +16,22 @@ interface UseUserModalDataOptions {
   defaultRole?: UserRole;
 }
 
+function emptyForm(role: UserRole) {
+  const permissions: Record<string, boolean> = resolvePermissions(role, {});
+  return {
+    username: '',
+    name: '',
+    email: '',
+    pin: '',
+    confirmPin: '',
+    role,
+    active: true,
+    avatar: '',
+    permissions,
+    requirePinOnSale: false,
+  };
+}
+
 export function useUserModalData(options: UseUserModalDataOptions) {
   const { user, onClose, onSuccess, defaultRole = 'cashier' } = options;
   const appCurrentUser = useUsersStore(s => s.currentUser);
@@ -24,27 +41,7 @@ export function useUserModalData(options: UseUserModalDataOptions) {
   const [showPin, setShowPin] = useState(false);
 
   const initialRole = defaultRole || 'cashier';
-  const [formData, setFormData] = useState({
-    username: '',
-    name: '',
-    email: '',
-    pin: '',
-    confirmPin: '',
-    role: initialRole as UserRole,
-    active: true,
-    avatar: '',
-    canEditPrice: initialRole === 'admin' || initialRole === 'manager',
-    canGiveDiscount: initialRole !== 'salesman',
-    canDeleteSale: initialRole === 'admin',
-    canViewProfit: initialRole === 'admin' || initialRole === 'manager',
-    canManageStock: initialRole === 'admin' || initialRole === 'manager',
-    canManagePO: initialRole === 'admin' || initialRole === 'manager',
-    canViewRecords: initialRole !== 'salesman',
-    canEditSale: initialRole === 'admin' || initialRole === 'manager',
-    canEditProduct: initialRole === 'admin' || initialRole === 'manager',
-    canViewExpiry: true,
-    requirePinOnSale: false,
-  });
+  const [formData, setFormData] = useState(() => emptyForm(initialRole));
   const [showMediaLibrary, setShowMediaLibrary] = useState(false);
 
   useEffect(() => {
@@ -58,99 +55,20 @@ export function useUserModalData(options: UseUserModalDataOptions) {
         role: user.role as UserRole,
         active: user.active,
         avatar: user.avatar || '',
-        canEditPrice: user.canEditPrice ?? false,
-        canGiveDiscount: user.canGiveDiscount ?? false,
-        canDeleteSale: user.canDeleteSale ?? false,
-        canViewProfit: user.canViewProfit ?? false,
-        canManageStock: user.canManageStock ?? false,
-        canManagePO: user.canManagePO ?? false,
-        canViewRecords: user.canViewRecords ?? false,
-        canEditSale: user.canEditSale ?? false,
-        canEditProduct: user.canEditProduct ?? false,
-        canViewExpiry: user.canViewExpiry ?? true,
+        permissions: user.permissions ? { ...user.permissions } : resolvePermissions(user.role, {}),
         requirePinOnSale: user.requirePinOnSale ?? false,
       });
     } else {
-      const initRole = defaultRole || 'cashier';
-      setFormData({
-        username: '',
-        name: '',
-        email: '',
-        pin: '',
-        confirmPin: '',
-        role: initRole,
-        active: true,
-        avatar: '',
-        canEditPrice: initRole === 'admin' || initRole === 'manager',
-        canGiveDiscount: initRole !== 'salesman',
-        canDeleteSale: initRole === 'admin',
-        canViewProfit: initRole === 'admin' || initRole === 'manager',
-        canManageStock: initRole === 'admin' || initRole === 'manager',
-        canManagePO: initRole === 'admin' || initRole === 'manager',
-        canViewRecords: initRole !== 'salesman',
-        canEditSale: initRole === 'admin' || initRole === 'manager',
-        canEditProduct: initRole === 'admin' || initRole === 'manager',
-        canViewExpiry: true,
-        requirePinOnSale: false,
-      });
+      setFormData(emptyForm(defaultRole || 'cashier'));
     }
   }, [user, defaultRole]);
 
   const handleRoleChange = (newRole: UserRole) => {
-    setFormData(prev => {
-      const defaults: Record<UserRole, Record<string, boolean>> = {
-        admin: {
-          canEditPrice: true,
-          canGiveDiscount: true,
-          canDeleteSale: true,
-          canViewProfit: true,
-          canManageStock: true,
-          canManagePO: true,
-          canViewRecords: true,
-          canEditSale: true,
-          canEditProduct: true,
-          canViewExpiry: true,
-        },
-        manager: {
-          canEditPrice: true,
-          canGiveDiscount: true,
-          canDeleteSale: false,
-          canViewProfit: true,
-          canManageStock: true,
-          canManagePO: true,
-          canViewRecords: true,
-          canEditSale: true,
-          canEditProduct: true,
-          canViewExpiry: true,
-        },
-        cashier: {
-          canEditPrice: false,
-          canGiveDiscount: true,
-          canDeleteSale: false,
-          canViewProfit: false,
-          canManageStock: false,
-          canManagePO: false,
-          canViewRecords: true,
-          canEditSale: false,
-          canEditProduct: false,
-          canViewExpiry: true,
-        },
-        salesman: {
-          canEditPrice: false,
-          canGiveDiscount: false,
-          canDeleteSale: false,
-          canViewProfit: false,
-          canManageStock: false,
-          canManagePO: false,
-          canViewRecords: false,
-          canEditSale: false,
-          canEditProduct: false,
-          canViewExpiry: false,
-        },
-      };
-
-      return { ...prev, role: newRole, ...defaults[newRole] };
-    });
+    setFormData(prev => ({
+      ...prev,
+      role: newRole,
+      permissions: resolvePermissions(newRole, {}),
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -169,6 +87,13 @@ export function useUserModalData(options: UseUserModalDataOptions) {
         setLoading(false);
         return;
       }
+
+      const permissionPayload = {
+        permissions: formData.permissions,
+        ...legacyFlagsFromPermissions(formData.permissions),
+        canViewExpiry: formData.permissions.view_expiry === true,
+        requirePinOnSale: formData.requirePinOnSale,
+      };
 
       if (user) {
         // Update existing user
@@ -198,16 +123,7 @@ export function useUserModalData(options: UseUserModalDataOptions) {
           role: formData.role,
           active: formData.active,
           avatar: formData.avatar || undefined,
-          canEditPrice: formData.canEditPrice,
-          canGiveDiscount: formData.canGiveDiscount,
-          canDeleteSale: formData.canDeleteSale,
-          canViewProfit: formData.canViewProfit,
-          canManageStock: formData.canManageStock,
-          canManagePO: formData.canManagePO,
-          canViewRecords: formData.canViewRecords,
-          canEditSale: formData.canEditSale,
-          canEditProduct: formData.canEditProduct,
-          canViewExpiry: formData.canViewExpiry,
+          ...permissionPayload,
           requirePinOnSale: isOtherAdmin ? (user.requirePinOnSale ?? false) : formData.requirePinOnSale,
         };
 
@@ -242,17 +158,7 @@ export function useUserModalData(options: UseUserModalDataOptions) {
           role: formData.role,
           active: formData.active,
           avatar: formData.avatar || undefined,
-          canEditPrice: formData.canEditPrice,
-          canGiveDiscount: formData.canGiveDiscount,
-          canDeleteSale: formData.canDeleteSale,
-          canViewProfit: formData.canViewProfit,
-          canManageStock: formData.canManageStock,
-          canManagePO: formData.canManagePO,
-          canViewRecords: formData.canViewRecords,
-          canEditSale: formData.canEditSale,
-          canEditProduct: formData.canEditProduct,
-          canViewExpiry: formData.canViewExpiry,
-          requirePinOnSale: formData.requirePinOnSale,
+          ...permissionPayload,
         });
 
         useUsersStore.getState().setUsers([...appUsers, newUser]);

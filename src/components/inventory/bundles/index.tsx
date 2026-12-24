@@ -45,7 +45,7 @@ export function BundleManager() {
 
   const { profile } = useAuth();
   // RBAC matrix: bundles manage = admin|manager (manage_products)
-  const canManage = can(profile?.role, 'manage_products');
+  const canManage = can(profile, 'manage_products');
 
   const [showForm, setShowForm] = useState(false);
   const [editingBundle, setEditingBundle] = useState<Bundle | null>(null);

@@ -2,6 +2,7 @@ import { expensesService, suppliersService } from '../../lib/services';
 import { Expense } from '../../types';
 import { useExpensesStore } from '../../stores';
 import { sonner } from '../../lib/sonner';
+import { can } from '../../lib/permissions';
 
 interface UseExpenseManagerActionsOpts {
   editingExpense: Expense | null;
@@ -13,8 +14,8 @@ interface UseExpenseManagerActionsOpts {
 export function useExpenseManagerActions(opts: UseExpenseManagerActionsOpts) {
   const { editingExpense, setEditingExpense, setIsModalOpen, appCurrentUser } = opts;
 
-  // RBAC matrix: expense edit/delete = admin|manager; cashier = create only
-  const isAdmin = appCurrentUser?.role === 'admin' || appCurrentUser?.role === 'manager';
+  // RBAC matrix: expense edit/delete = manage_expenses permission
+  const isAdmin = can(appCurrentUser, 'manage_expenses');
 
   const handleSave = async (expenseData: Omit<Expense, 'id' | 'createdAt'> & { supplierId?: string }) => {
     if (editingExpense && !isAdmin) {

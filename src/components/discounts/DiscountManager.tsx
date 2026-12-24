@@ -17,7 +17,7 @@ export function DiscountManager() {
   const appCurrentUser = useUsersStore(s => s.currentUser);
 const appDiscounts = useAppStore(s => s.discounts);
 const appSettings = useSettingsStore(s => s.settings);
-  const canManageDiscounts = can(appCurrentUser?.role, 'manage_discounts');
+  const canManageDiscounts = can(appCurrentUser, 'manage_discounts');
   const [searchTerm, setSearchTerm] = useState('');
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [editingDiscount, setEditingDiscount] = useState<Discount | null>(null);

@@ -5,6 +5,7 @@ import { Supplier } from '../../../types';
 import { suppliersService } from '../../../lib/services';
 import { sonner } from '../../../lib/sonner';
 import { usePagination } from '../../../shared/ui';
+import { can } from '../../../lib/permissions';
 import {
   getTimezone,
   getStartOfDayInTimezone,
@@ -18,9 +19,9 @@ export function useSupplierManagerLogic() {
   const appSettings = useSettingsStore(s => s.settings);
 
   const { profile } = useAuth();
-  // RBAC matrix: supplier manage/payment = admin|manager
-  const isAdmin = profile?.role === 'admin' || profile?.role === 'manager';
-  const canManage = isAdmin || !!profile?.canManagePO;
+  // RBAC matrix: supplier manage/payment = manage_suppliers permission
+  const isAdmin = can(profile, 'manage_suppliers');
+  const canManage = isAdmin || can(profile, 'manage_po');
 
   const [searchTerm, setSearchTerm] = useState('');
   const [dateFilter, setDateFilter] = useState('thisMonth');

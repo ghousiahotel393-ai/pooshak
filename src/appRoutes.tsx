@@ -26,7 +26,7 @@ function RequireAccess({ action, children }: { action: Permission; children: Rea
   const appCurrentUser = useUsersStore(s => s.currentUser);
 
   const user = appCurrentUser;
-  const allowed = !!user && user.active !== false && can(user.role, action);
+  const allowed = !!user && user.active !== false && can(user, action);
   
   useEffect(() => {
     if (user && !allowed) {

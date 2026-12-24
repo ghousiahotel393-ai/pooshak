@@ -81,6 +81,9 @@ export const usersService = {
       canManagePO: user.canManagePO,
       canViewRecords: user.canViewRecords,
       canEditSale: user.canEditSale,
+      canViewExpiry: user.canViewExpiry,
+      requirePinOnSale: user.requirePinOnSale,
+      permissions: user.permissions,
     });
   },
 

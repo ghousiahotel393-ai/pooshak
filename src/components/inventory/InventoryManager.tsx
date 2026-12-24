@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams, useLocation, useSearchParams } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { can } from '../../lib/permissions';
 import { useProductsStore, useSettingsStore, useUiStore, useInventoryStore } from '../../stores';
 import { Product } from '../../types';
 import { Button, RealIcon, ScrollableTabBar } from '../../shared/ui';
@@ -43,11 +44,11 @@ export function InventoryManager() {
   const { profile } = useAuth();
 
   const products = appProducts ?? [];
-  const isAdmin = Boolean(profile?.role === 'admin' || profile?.role === 'manager');
-  const canManageStock = Boolean(isAdmin || profile?.canManageStock || profile?.canManagePO);
-  const canManagePO = Boolean(isAdmin || profile?.canManagePO);
-  const canViewRecords = Boolean(isAdmin || profile?.canViewRecords);
-  const canEditProduct = Boolean(profile?.role === 'admin' || profile?.canEditProduct);
+  const canManageStock = can(profile, 'manage_stock') || can(profile, 'manage_po');
+  const canManagePO = can(profile, 'manage_po');
+  const canViewRecords = can(profile, 'view_records');
+  const canEditProduct = can(profile, 'manage_products');
+  const isAdmin = can(profile, 'view_profit');
 
   const activeTab = (subTab ? SUB_TAB_SEGMENT_TO_INTERNAL[subTab] : 'inventory') as TabType;
 

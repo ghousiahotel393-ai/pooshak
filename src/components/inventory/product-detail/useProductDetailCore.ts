@@ -6,6 +6,7 @@ import { createDetailHandlers } from './detailActions';
 import { useProductDetailData } from './useProductDetailData';
 import { useProductDetailLedger } from './useProductDetailLedger';
 import { useProductDetailHistory } from './useProductDetailHistory';
+import { can } from '../../../lib/permissions';
 
 export interface ProductDetailHubProps {
   product: Product;
@@ -55,8 +56,8 @@ export function useProductDetail({ product: initialProduct, onBack, onEdit }: Pr
     HISTORY_PER_PAGE: data.HISTORY_PER_PAGE,
   });
 
-  const canEditProduct = profile?.role === 'admin' || profile?.canEditProduct;
-  const canManageStock = profile?.role === 'admin' || profile?.role === 'manager' || profile?.canManageStock || profile?.canManagePO;
+  const canEditProduct = can(profile, 'manage_products');
+  const canManageStock = can(profile, 'manage_stock') || can(profile, 'manage_po');
 
   const base: any = {
     product, onBack, onEdit,

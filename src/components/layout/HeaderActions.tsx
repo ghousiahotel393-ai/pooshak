@@ -95,7 +95,7 @@ export function HeaderActions({
         </button>
 
         {/* Desktop Only: Settings & Exit */}
-        {can(appCurrentUser?.role, 'view_settings') && (
+        {can(appCurrentUser, 'view_settings') && (
           <button
             type="button"
             onClick={(e) => {
