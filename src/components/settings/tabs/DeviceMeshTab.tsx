@@ -8,7 +8,7 @@
 import React from 'react';
 import {
   countPending, countFailed, getActiveQueue, retryFailed, discardFailed, flushQueue,
-  getPullStatus, pullNow, fullResync, type SyncQueueRow,
+  getPullStatus, pullNow, fullResync, isSupabaseConfigured, type SyncQueueRow,
 } from '../../../data';
 
 const ACTION_LABELS: Record<string, string> = {
@@ -100,12 +100,18 @@ export function DeviceMeshTab() {
     await discardFailed(operationId); await refresh();
   };
 
+  const configured = isSupabaseConfigured();
   const lastPull = pull.lastPullAt
     ? `${Math.max(0, Math.floor((Date.now() - pull.lastPullAt) / 1000))}s ago`
     : 'never';
 
   return (
     <div className="p-4 text-neutral-800 dark:text-neutral-200">
+      {!configured && (
+        <div className="mb-3 rounded border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12px] text-red-600 dark:text-red-400">
+          Supabase is not configured in this build (<code className="font-mono">VITE_SUPABASE_URL</code> / <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> missing). Add them in hosting Environment Variables and redeploy.
+        </div>
+      )}
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-[15px] font-semibold tracking-tight">Cloud Sync</h3>
         <div className="flex items-center gap-1.5">
@@ -131,8 +137,8 @@ export function DeviceMeshTab() {
 
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-neutral-500 dark:text-neutral-400">
         <span className="inline-flex items-center gap-1.5">
-          <span className={`w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-neutral-400'}`} />
-          {online ? 'Online — auto-syncing' : 'Offline — queued, will auto-sync when back online'}
+          <span className={`w-1.5 h-1.5 rounded-full ${!configured ? 'bg-red-500' : online ? 'bg-emerald-500' : 'bg-neutral-400'}`} />
+          {!configured ? 'Not configured' : online ? 'Online — auto-syncing' : 'Offline — queued, will auto-sync when back online'}
         </span>
         <span>Queued: <span className="text-neutral-700 dark:text-neutral-200">{pending}</span></span>
         <span>Failed: <span className={failed ? 'text-red-500' : 'text-neutral-700 dark:text-neutral-200'}>{failed}</span></span>
@@ -142,6 +148,12 @@ export function DeviceMeshTab() {
           </span>
         </span>
       </div>
+
+      {!pull.lastPullOk && pull.lastPullError && (
+        <div className="mt-1.5 text-[11px] text-red-500 font-mono truncate" title={pull.lastPullError}>
+          Pull error: {pull.lastPullError}
+        </div>
+      )}
 
       <p className="mt-2 max-w-prose text-[12px] text-neutral-500">
         Every change is queued locally and pushed to Supabase automatically when online. This list

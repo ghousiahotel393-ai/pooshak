@@ -23,6 +23,7 @@ let started = false;
 let isPulling = false;
 let lastPullAt: number | null = null;
 let lastPullOk = true;
+let lastPullError: string | null = null;
 
 export interface InitResult {
   bootstrapped: boolean;
@@ -33,10 +34,11 @@ export interface PullStatus {
   isPulling: boolean;
   lastPullAt: number | null;
   lastPullOk: boolean;
+  lastPullError: string | null;
 }
 
 export function getPullStatus(): PullStatus {
-  return { isPulling, lastPullAt, lastPullOk };
+  return { isPulling, lastPullAt, lastPullOk, lastPullError };
 }
 
 /** Run a pull, tracking status. Concurrency-guarded so overlapping triggers don't stack. */
@@ -47,8 +49,10 @@ async function runPull(fn: () => Promise<Record<string, number>> = pullAll): Pro
     await fn();
     lastPullAt = Date.now();
     lastPullOk = true;
-  } catch {
+    lastPullError = null;
+  } catch (err) {
     lastPullOk = false;
+    lastPullError = err instanceof Error ? err.message : String(err);
   } finally {
     isPulling = false;
   }
@@ -83,8 +87,10 @@ export async function initDataLayer(): Promise<InitResult> {
       ]);
       lastPullAt = Date.now();
       lastPullOk = true;
+      lastPullError = null;
     } catch (e) {
       lastPullOk = false;
+      lastPullError = (e as Error).message;
       console.warn('[dataLayer] bootstrap pull incomplete (offline/slow):', (e as Error).message);
     }
   } else {

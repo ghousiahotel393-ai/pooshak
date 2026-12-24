@@ -3,7 +3,7 @@
  * App features import from here; nothing else in the app talks to Supabase directly.
  */
 
-export { getSupabase, resetSupabaseForTesting, setSupabaseForTesting } from './supabaseClient';
+export { getSupabase, isSupabaseConfigured, resetSupabaseForTesting, setSupabaseForTesting } from './supabaseClient';
 export {
   initLocalDb, getLocalDb, localExecute, localQuery, localQueryOne, localTransaction,
   resetLocalDbForTesting,

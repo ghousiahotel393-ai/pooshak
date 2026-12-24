@@ -21,6 +21,13 @@ function readEnv(key: string): string | undefined {
   return undefined;
 }
 
+/** True when both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are present at build/runtime. */
+export function isSupabaseConfigured(): boolean {
+  const url = readEnv('VITE_SUPABASE_URL');
+  const anonKey = readEnv('VITE_SUPABASE_ANON_KEY');
+  return Boolean(url && anonKey && !url.includes('missing.supabase.co'));
+}
+
 export function getSupabase(): SupabaseClient {
   if (clientInstance) return clientInstance;
 
