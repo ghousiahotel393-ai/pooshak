@@ -106,7 +106,7 @@ export function POSTerminal() {
 
           <div className="flex-1 overflow-hidden">
             <ProductGrid
-              onAddToCart={(p, w) => addToCart(p, w, isReturnMode)}
+              onAddToCart={(p, w) => addToCart(p, w, isReturnMode, undefined, setOptionsProduct, setPendingWeight)}
               onOpenDrafts={() => setIsDraftsModalOpen(true)}
               onAddTab={() => window.dispatchEvent(new CustomEvent('create-new-tab'))}
               isReturnMode={isReturnMode}
