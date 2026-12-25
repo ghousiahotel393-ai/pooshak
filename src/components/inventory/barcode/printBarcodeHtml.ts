@@ -1,8 +1,15 @@
 import { sonner } from '../../../lib/sonner';
 import { PaperGeometry } from './barcodeLayout';
 
+interface PrintItemQty {
+    productId: string;
+    qty: number;
+}
+
 interface BuildPrintHtmlParams {
     el: HTMLElement;
+    templateEl?: HTMLElement | null;
+    printItems?: PrintItemQty[];
     paperSize: string;
     geo: PaperGeometry;
     a4Columns: number;
@@ -20,6 +27,8 @@ let activePrintPopup: Window | null = null;
  */
 export function buildBarcodePrintHtml({
     el,
+    templateEl,
+    printItems,
     paperSize,
     geo,
     a4Columns,
@@ -34,7 +43,56 @@ export function buildBarcodePrintHtml({
 
     let pagesHtml = '';
 
-    if (!isThermal) {
+    if (templateEl && printItems && printItems.length > 0) {
+        const htmlByProduct = new Map<string, string>();
+        for (const item of printItems) {
+            if (item.qty <= 0 || htmlByProduct.has(item.productId)) continue;
+            const node = templateEl.querySelector(`[data-product-id="${item.productId}"]`) as HTMLElement | null;
+            if (!node) continue;
+            const clone = node.cloneNode(true) as HTMLElement;
+            if (isThermal) {
+                clone.style.transform = 'none';
+                clone.style.transformOrigin = 'unset';
+                clone.style.width = `${geo.widthMm}mm`;
+                clone.style.height = `${geo.heightMm}mm`;
+                clone.style.margin = '0 auto';
+                clone.style.marginBottom = '0';
+                clone.style.boxShadow = 'none';
+                clone.style.border = 'none';
+                clone.style.boxSizing = 'border-box';
+                clone.style.overflow = 'hidden';
+            }
+            htmlByProduct.set(item.productId, clone.outerHTML);
+        }
+
+        const expanded: string[] = [];
+        for (const item of printItems) {
+            const cardHtml = htmlByProduct.get(item.productId);
+            if (!cardHtml) continue;
+            for (let i = 0; i < item.qty; i++) expanded.push(cardHtml);
+        }
+
+        if (!isThermal) {
+            const perPage = Math.max(1, a4Columns * a4Rows);
+            const totalPgs = Math.ceil(expanded.length / perPage);
+            const pageChunks: string[] = [];
+            for (let p = 0; p < totalPgs; p++) {
+                const slice = expanded.slice(p * perPage, (p + 1) * perPage).join('');
+                const isLast = p === totalPgs - 1;
+                pageChunks.push(
+                    `<div class="print-page-wrapper ${isLast ? 'last-page' : ''}">` +
+                    `<div class="print-page bg-white" style="width:${geo.widthMm}mm;height:${geo.heightMm}mm;display:grid;grid-template-columns:repeat(${a4Columns},minmax(0,1fr));grid-template-rows:repeat(${a4Rows},minmax(0,1fr));align-content:stretch;gap:${gapYmm}mm ${gapXmm}mm;padding:${geo.marginMm}mm;box-sizing:border-box;background-color:white;overflow:hidden;">` +
+                    `${slice}</div></div>`
+                );
+            }
+            pagesHtml = pageChunks.join('\n');
+        } else {
+            pagesHtml = expanded.map((cardHtml, idx) => {
+                const isLast = idx === expanded.length - 1;
+                return `<div class="print-label-wrapper ${isLast ? 'last-page' : ''}">${cardHtml}</div>`;
+            }).join('\n');
+        }
+    } else if (!isThermal) {
         const pageEls = el.querySelectorAll('.print-page');
         const pageArr = Array.from(pageEls);
         pagesHtml = pageArr.map((pageEl, idx) => {

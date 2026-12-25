@@ -48,15 +48,22 @@ export function BarcodeGenerator({ products, onClose, onProductsChange, onClearA
     const cell = getCellSize(geo, a4Columns, a4Rows, gapXmm, gapYmm);
     const labelFs = buildLabelFontSizes(barcodeFontSize, contentScale);
 
+    const MAX_PREVIEW_THERMAL = 60;
+    const MAX_PREVIEW_A4_PAGES = 3;
+    const labelsPerPage = Math.max(1, a4Columns * a4Rows);
+    const totalPages = isThermal ? 1 : Math.max(1, Math.ceil(totalLabels / labelsPerPage));
+    const previewCap = isThermal ? MAX_PREVIEW_THERMAL : MAX_PREVIEW_A4_PAGES * labelsPerPage;
+
+    // Only build & mount up to `previewCap` DOM nodes so 40,000+ label batches never freeze the tab.
     const allLabels: { product: Product; id: string }[] = [];
-    localProducts.forEach(p => {
+    for (const p of localProducts) {
+        if (allLabels.length >= previewCap) break;
         const q = quantities[p.id] || 0;
-        for (let i = 0; i < q; i++) {
+        for (let i = 0; i < q && allLabels.length < previewCap; i++) {
             allLabels.push({ product: p, id: `${p.id}-${i}` });
         }
-    });
+    }
 
-    const labelsPerPage = a4Columns * a4Rows;
     const pages: typeof allLabels[] = [];
     if (!isThermal) {
         for (let i = 0; i < allLabels.length; i += labelsPerPage) {
@@ -66,12 +73,15 @@ export function BarcodeGenerator({ products, onClose, onProductsChange, onClearA
         pages.push(allLabels);
     }
 
+    const activeProducts = localProducts.filter(p => (quantities[p.id] || 0) > 0);
+
     const [autoScale, setAutoScale] = useState(1);
     const [zoomDelta, setZoomDelta] = useState(0);
     const previewScale = autoScale + zoomDelta;
 
     const previewAreaRef = useRef<HTMLDivElement>(null);
     const componentRef = useRef<HTMLDivElement>(null);
+    const templateRef = useRef<HTMLDivElement>(null);
 
     const calcAutoScale = useCallback(() => {
         if (!previewAreaRef.current) return;
@@ -102,6 +112,8 @@ export function BarcodeGenerator({ products, onClose, onProductsChange, onClearA
         try {
             const html = buildBarcodePrintHtml({
                 el,
+                templateEl: templateRef.current,
+                printItems: activeProducts.map(p => ({ productId: p.id, qty: quantities[p.id] || 0 })),
                 paperSize,
                 geo,
                 a4Columns,
@@ -175,7 +187,7 @@ export function BarcodeGenerator({ products, onClose, onProductsChange, onClearA
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                     <span className="hidden sm:inline-flex text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
-                        {totalLabels} {totalLabels === 1 ? 'label' : 'labels'} ({pages.length} {pages.length === 1 ? 'page' : 'pages'})
+                        {totalLabels} {totalLabels === 1 ? 'label' : 'labels'} ({totalPages} {totalPages === 1 ? 'page' : 'pages'})
                     </span>
                     <Button
                         onClick={handlePrint}
@@ -209,6 +221,8 @@ export function BarcodeGenerator({ products, onClose, onProductsChange, onClearA
                     paperSize={paperSize}
                     pages={pages}
                     allLabels={allLabels}
+                    totalLabels={totalLabels}
+                    totalPages={totalPages}
                     previewScale={previewScale}
                     autoScale={autoScale}
                     zoomDelta={zoomDelta}
@@ -223,6 +237,11 @@ export function BarcodeGenerator({ products, onClose, onProductsChange, onClearA
                     pageMarginMm={geo.marginMm}
                     renderCard={renderCard}
                 />
+            </div>
+
+            {/* One pre-rendered template card per active product for instant O(unique) batch printing */}
+            <div ref={templateRef} className="hidden" aria-hidden="true">
+                {activeProducts.map(p => renderCard(p, `tpl-${p.id}`))}
             </div>
         </div>
     );

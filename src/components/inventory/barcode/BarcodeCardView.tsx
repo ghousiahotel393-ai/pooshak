@@ -256,6 +256,7 @@ export function BarcodeCard({
             >
                 <div
                     data-capture-id={labelId}
+                    data-product-id={product.id}
                     className="label-to-print bg-white"
                     style={{
                         width: `${cellW}px`,
@@ -278,7 +279,7 @@ export function BarcodeCard({
     }
 
     return (
-        <div key={labelId} data-capture-id={labelId} style={{ width: '100%', height: '100%' }}>
+        <div key={labelId} data-capture-id={labelId} data-product-id={product.id} style={{ width: '100%', height: '100%' }}>
             {innerContent}
         </div>
     );

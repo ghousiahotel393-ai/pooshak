@@ -10,6 +10,8 @@ interface BarcodePreviewAreaProps {
     paperSize: PaperSize;
     pages: { product: Product; id: string }[][];
     allLabels: { product: Product; id: string }[];
+    totalLabels: number;
+    totalPages: number;
     previewScale: number;
     autoScale: number;
     zoomDelta: number;
@@ -31,6 +33,8 @@ export function BarcodePreviewArea({
     paperSize,
     pages,
     allLabels,
+    totalLabels,
+    totalPages,
     previewScale,
     autoScale,
     zoomDelta,
@@ -58,7 +62,7 @@ export function BarcodePreviewArea({
         >
             <BarcodePreviewToolbar
                 paperSize={paperSize}
-                pageCount={pages.length}
+                pageCount={totalPages}
                 a4Columns={a4Columns}
                 a4Rows={a4Rows}
                 autoScale={autoScale}
@@ -80,7 +84,7 @@ export function BarcodePreviewArea({
                                     >
                                         <div className="h-px flex-1 bg-neutral-200 dark:border-white/[0.08]" />
                                         <span className="flex items-center gap-1.5 text-[11px] font-mono text-neutral-600 dark:text-neutral-400 px-2.5 py-0.5 rounded bg-white dark:bg-surface border border-neutral-200 dark:border-white/[0.08] shadow-none whitespace-nowrap">
-                                            <span className="text-emerald-500">●</span> page {pi + 1} / {pages.length}
+                                            <span className="text-emerald-500">●</span> page {pi + 1} / {totalPages}
                                         </span>
                                         <div className="h-px flex-1 bg-neutral-200 dark:border-white/[0.08]" />
                                     </div>
@@ -125,6 +129,11 @@ export function BarcodePreviewArea({
                         ) : (
                             <div className="flex flex-col items-center pt-3 print:pt-0 gap-3">
                                 {allLabels.map(item => renderCard(item.product, item.id))}
+                            </div>
+                        )}
+                        {totalLabels > allLabels.length && (
+                            <div className="print:hidden mt-4 px-3 py-1.5 rounded bg-white dark:bg-surface border border-neutral-200 dark:border-white/[0.08] text-[11.5px] font-mono text-neutral-600 dark:text-neutral-300">
+                                Previewing first {allLabels.length.toLocaleString()} of {totalLabels.toLocaleString()} labels (all {totalLabels.toLocaleString()} will print)
                             </div>
                         )}
                     </div>

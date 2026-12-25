@@ -140,8 +140,7 @@ export function BarcodeQuantitiesSection({
                             </div>
 
                             <div className="min-w-0 flex-1">
-                                {/* Full title, no truncation — wraps onto as many lines as needed */}
-                                <p className="text-[13px] font-medium text-neutral-900 dark:text-white leading-snug break-words">
+                                <p title={p.name} className="text-[12.5px] font-medium text-neutral-900 dark:text-white leading-[1.3] break-words line-clamp-2">
                                     {p.name}
                                 </p>
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
