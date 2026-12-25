@@ -100,7 +100,7 @@ export function InventoryTable({
                       {product.image ? <ProductThumb image={product.image} alt={product.name} fallback={<Package className="h-4 w-4 text-neutral-400" />} /> : <Package className="h-4 w-4 text-neutral-400" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-neutral-900 dark:text-white text-[13px] tracking-[-0.01em] break-words leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{product.name}</p>
+                      <p title={product.name} className="font-medium text-neutral-900 dark:text-white text-[12.5px] sm:text-[13px] tracking-[-0.01em] break-words line-clamp-2 leading-[1.3] max-w-[260px] group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{product.name}</p>
                       <p className="text-[12px] text-neutral-600 dark:text-neutral-400 truncate">{product.category}{product.supplier ? ` · ${product.supplier}` : ''}</p>
                       {(product.isService || product.requireSerial || product.productType === 'variable' || (canViewExpiry && product.expiryDate)) && (
                         <div className="flex flex-wrap gap-1 mt-0.5">

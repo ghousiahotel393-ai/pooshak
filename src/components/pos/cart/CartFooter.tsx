@@ -87,7 +87,7 @@ export function CartFooter({
         ))}
         {freeGifts.map((gift, i) => (
           <div key={i} className="flex items-center justify-between bg-purple-500/10 border border-purple-500/20 rounded-md px-2.5 py-1">
-            <span className="text-[11px] font-bold text-purple-700 dark:text-purple-300 uppercase break-words leading-snug pr-2">FREE: {gift.product.name}</span>
+            <span title={gift.product.name} className="text-[11px] font-semibold text-purple-700 dark:text-purple-300 uppercase break-words line-clamp-2 leading-[1.3] pr-2">FREE: {gift.product.name}</span>
             <GiftIcon size="xs" className="text-purple-500 shrink-0" />
           </div>
         ))}

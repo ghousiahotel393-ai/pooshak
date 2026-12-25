@@ -74,7 +74,7 @@ export function ProductDetailHeader({ d }: { d: ProductDetailController }) {
                 placeholder={'Product Name *'.replace(' *', '')}
               />
             ) : (
-              <h2 className="text-lg font-medium text-neutral-900 dark:text-white tracking-tight break-words leading-snug">{product.name}</h2>
+              <h2 title={product.name} className="text-base sm:text-lg font-medium text-neutral-900 dark:text-white tracking-tight break-words line-clamp-2 leading-snug">{product.name}</h2>
             )}
             <div className="flex items-center justify-center sm:justify-start gap-4 mt-2">
               <div className="flex flex-col">

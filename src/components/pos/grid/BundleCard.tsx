@@ -149,7 +149,10 @@ export const BundleCard = memo(
         </div>
 
         <div className="p-2 space-y-0.5">
-          <h3 className={`font-medium text-neutral-900 dark:text-white tracking-[-0.01em] leading-snug break-words ${isTouchMode ? 'text-[11px]' : 'text-[12px]'}`}>
+          <h3
+            title={displayName}
+            className={`font-medium text-neutral-900 dark:text-white tracking-[-0.01em] leading-[1.3] break-words line-clamp-2 min-h-[2.6em] ${isTouchMode ? 'text-[11.5px]' : 'text-[12px] sm:text-[12.5px]'}`}
+          >
             {displayName}
           </h3>
 

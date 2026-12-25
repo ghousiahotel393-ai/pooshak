@@ -118,8 +118,11 @@ export const ProductCard = memo(function ProductCard({ product, onAddToCart, onU
         </div>
       </div>
 
-      <div className="p-2 space-y-0.5">
-        <h3 className={`font-semibold text-neutral-900 dark:text-white tracking-[-0.01em] leading-snug break-words ${isTouchMode ? 'text-[12px]' : 'text-[13px]'}`}>
+      <div className="p-2 space-y-1">
+        <h3
+          title={product.name}
+          className={`font-medium text-neutral-900 dark:text-white tracking-[-0.01em] leading-[1.3] break-words line-clamp-2 min-h-[2.6em] ${isTouchMode ? 'text-[11.5px]' : 'text-[12px] sm:text-[12.5px]'}`}
+        >
           {product.name}
         </h3>
         <div className="flex items-center justify-between pt-0.5">

@@ -116,7 +116,7 @@ export function CartItemCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0 flex flex-wrap items-center gap-1">
-              <p className={cn(TYPOGRAPHY.itemName, 'break-words leading-snug')}>{item.product.name}</p>
+              <p title={item.product.name} className={cn(TYPOGRAPHY.itemName, 'text-[12.5px] font-medium leading-[1.3] break-words line-clamp-2')}>{item.product.name}</p>
               {isFromBundle && <span className={TYPOGRAPHY.dealBadge}>deal</span>}
               {canViewExpiry && item.product.expiryDate && (() => {
                 const exp = getExpiryStatus(item.product.expiryDate, item.product.expiryAlertDays);
