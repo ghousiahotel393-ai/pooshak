@@ -90,20 +90,21 @@ export function CartItemCard({
 
   return (
     <div className={cn(
-      'group hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors overflow-hidden',
-      isNested ? 'pl-0 pr-1 py-0.5 hover:bg-transparent dark:hover:bg-transparent' : isFromBundle ? 'pl-3 pr-4 py-1' : 'pl-3 pr-4 py-1.5'
+      'group hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors',
+      isNested ? 'pl-0 pr-1 py-1 hover:bg-transparent dark:hover:bg-transparent' : isFromBundle ? 'pl-3 pr-3 py-1.5' : 'pl-3 pr-3 py-2'
     )}>
-      <div className="flex items-center gap-1.5">
+      {/* Top Row: Index + Thumb + Full Product Title + Line Total */}
+      <div className="flex items-start gap-2">
         {isFromBundle ? (
-          <span className="flex items-center justify-center w-6 h-6 text-gray-700 dark:text-gray-300 text-[12px] font-bold shrink-0">-</span>
+          <span className="flex items-center justify-center w-6 h-6 text-gray-700 dark:text-gray-300 text-[12px] font-bold shrink-0 mt-0.5">-</span>
         ) : (
-          <span className="flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 text-[10px] font-bold shrink-0">
+          <span className="flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 text-[10px] font-bold shrink-0 mt-0.5">
             {visualIndex || (index + 1)}
           </span>
         )}
 
         {!isNested && (
-          <div className="w-9 h-9 rounded-lg overflow-hidden bg-gray-100 dark:bg-white/5 shrink-0 flex items-center justify-center self-start mt-0.5 aspect-square">
+          <div className="w-9 h-9 rounded-lg overflow-hidden bg-gray-100 dark:bg-white/5 shrink-0 flex items-center justify-center mt-0.5 aspect-square">
             <ProductThumb
               image={item.product.image}
               alt={item.product.name}
@@ -113,25 +114,37 @@ export function CartItemCard({
         )}
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1">
-            <p className={cn(TYPOGRAPHY.itemName, 'truncate leading-tight')}>{item.product.name}</p>
-            {isFromBundle && <span className={TYPOGRAPHY.dealBadge}>deal</span>}
-            {canViewExpiry && item.product.expiryDate && (() => {
-              const exp = getExpiryStatus(item.product.expiryDate, item.product.expiryAlertDays);
-              if (exp.status === 'expired') {
-                return <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium">Expired</span>;
-              }
-              if (exp.status === 'expiring_soon') {
-                return <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium">Exp: {exp.daysRemaining}d</span>;
-              }
-              return null;
-            })()}
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex-1 min-w-0 flex flex-wrap items-center gap-1">
+              <p className={cn(TYPOGRAPHY.itemName, 'break-words leading-snug')}>{item.product.name}</p>
+              {isFromBundle && <span className={TYPOGRAPHY.dealBadge}>deal</span>}
+              {canViewExpiry && item.product.expiryDate && (() => {
+                const exp = getExpiryStatus(item.product.expiryDate, item.product.expiryAlertDays);
+                if (exp.status === 'expired') {
+                  return <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium">Expired</span>;
+                }
+                if (exp.status === 'expiring_soon') {
+                  return <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium">Exp: {exp.daysRemaining}d</span>;
+                }
+                return null;
+              })()}
+            </div>
+
+            {!hidePrices && (
+              <span className={cn(
+                TYPOGRAPHY.money,
+                'text-[12.5px] leading-snug whitespace-nowrap shrink-0 tabular-nums',
+                (item.quantity < 0 || item.subtotal < (item.product.cost * item.quantity)) && 'text-red-500'
+              )}>
+                {formatCurrency(item.subtotal, currency)}
+              </span>
+            )}
           </div>
 
           {(item.selectedVariant || item.selectedVariantLabel || (item.selectedModifiers && item.selectedModifiers.length > 0)) && (
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
               {(item.selectedVariantLabel || item.selectedVariant) && (
-                <span className={TYPOGRAPHY.itemVariant}>{item.selectedVariantLabel || item.selectedVariant}</span>
+                <span className={cn(TYPOGRAPHY.itemVariant, 'break-words')}>{item.selectedVariantLabel || item.selectedVariant}</span>
               )}
               {item.selectedModifiers && item.selectedModifiers.length > 0 && (
                 <span className={TYPOGRAPHY.itemModifier}>
@@ -163,127 +176,117 @@ export function CartItemCard({
             </div>
           )}
 
-          {!hidePrices && (
-            <div className="flex items-center gap-1.5 mt-0.5">
-              {isEditingPrice ? (
-                <input
-                  type="text" inputMode="decimal" value={tempPrice} autoFocus
-                  onChange={(e) => setTempPrice(e.target.value.replace(/[^0-9.]/g, ''))}
-                  onBlur={handlePriceSubmit}
-                  onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') handlePriceSubmit(); if (e.key === 'Escape') setIsEditingPrice(false); }}
-                  className="w-16 h-5 text-[11px] font-bold font-mono bg-white dark:bg-zinc-800 border border-emerald-500 rounded px-1.5 focus:outline-none"
-                />
-              ) : (
-                <div
-                  onClick={() => canEditPrice && (setTempPrice(item.product.price.toString()), setIsEditingPrice(true))}
-                  className={cn('flex items-center gap-1 -ml-1 px-1 py-0.5 rounded-lg transition-all', canEditPrice && 'cursor-pointer hover:bg-emerald-50 dark:hover:bg-primary/10 active:scale-95 group/price')}
-                >
-                  <span className={cn('text-[12px] font-bold font-mono', item.product.price < item.product.cost ? 'text-rose-500' : canEditPrice ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-700 dark:text-neutral-300')}>
-                    {formatCurrency(item.product.price, currency)}
+          {/* Bottom Controls Row: Unit Price + Qty Stepper + Action Buttons */}
+          <div className="flex flex-wrap items-center justify-between gap-2 mt-1.5">
+            {!hidePrices ? (
+              <div className="flex items-center gap-1.5 min-w-0">
+                {isEditingPrice ? (
+                  <input
+                    type="text" inputMode="decimal" value={tempPrice} autoFocus
+                    onChange={(e) => setTempPrice(e.target.value.replace(/[^0-9.]/g, ''))}
+                    onBlur={handlePriceSubmit}
+                    onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') handlePriceSubmit(); if (e.key === 'Escape') setIsEditingPrice(false); }}
+                    className="w-16 h-6 text-[11px] font-bold font-mono bg-white dark:bg-zinc-800 border border-emerald-500 rounded px-1.5 focus:outline-none"
+                  />
+                ) : (
+                  <div
+                    onClick={() => canEditPrice && (setTempPrice(item.product.price.toString()), setIsEditingPrice(true))}
+                    className={cn('flex items-center gap-1 -ml-1 px-1 py-0.5 rounded-lg transition-all whitespace-nowrap', canEditPrice && 'cursor-pointer hover:bg-emerald-50 dark:hover:bg-primary/10 active:scale-95 group/price')}
+                  >
+                    <span className={cn('text-[12px] font-bold font-mono tabular-nums', item.product.price < item.product.cost ? 'text-rose-500' : canEditPrice ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-700 dark:text-neutral-300')}>
+                      {formatCurrency(item.product.price, currency)}
+                    </span>
+                    {item.originalPrice !== undefined && Math.round(item.product.price) !== Math.round(item.originalPrice) && (
+                      <span className="text-[10px] font-medium font-mono text-neutral-400 line-through">{formatCurrency(item.originalPrice, currency)}</span>
+                    )}
+                    {item.product.price < item.product.cost && (
+                      <div className="flex items-center gap-0.5 px-1 bg-rose-500/10 rounded">
+                        <AlertIcon size="xs" className="text-rose-500" />
+                        <span className={TYPOGRAPHY.costWarning}>Cost: {formatCurrency(item.product.cost, currency)}</span>
+                      </div>
+                    )}
+                    {canEditPrice && <EditIcon size="xs" className="text-primary/50 group-hover/price:text-primary transition-colors" />}
+                  </div>
+                )}
+
+                {showDiscount && Math.abs(item.discount) > 0 && (
+                  <span className={TYPOGRAPHY.discountBadge}>
+                    -{(item.bundleId || item.bundle_id) ? Math.abs(item.discount).toLocaleString() : item.discountValue}{(item.bundleId || item.bundle_id) ? getCurrencySymbol(currency) : (item.discountType === 'percentage' ? '%' : getCurrencySymbol(currency))}
                   </span>
-                  {item.originalPrice !== undefined && Math.round(item.product.price) !== Math.round(item.originalPrice) && (
-                    <span className="text-[10px] font-medium font-mono text-neutral-400 line-through">{formatCurrency(item.originalPrice, currency)}</span>
-                  )}
-                  {item.product.price < item.product.cost && (
-                    <div className="flex items-center gap-0.5 px-1 bg-rose-500/10 rounded">
-                      <AlertIcon size="xs" className="text-rose-500" />
-                      <span className={TYPOGRAPHY.costWarning}>Cost: {formatCurrency(item.product.cost, currency)}</span>
-                    </div>
-                  )}
-                  {canEditPrice && <EditIcon size="xs" className="text-primary/50 group-hover/price:text-primary transition-colors" />}
-                </div>
-              )}
+                )}
+              </div>
+            ) : <div />}
 
-              {showDiscount && Math.abs(item.discount) > 0 && (
-                <span className={TYPOGRAPHY.discountBadge}>
-                  -{(item.bundleId || item.bundle_id) ? Math.abs(item.discount).toLocaleString() : item.discountValue}{(item.bundleId || item.bundle_id) ? getCurrencySymbol(currency) : (item.discountType === 'percentage' ? '%' : getCurrencySymbol(currency))}
+            <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+              {(isNested || isFromBundle) ? (
+                <span className="text-[11px] font-bold font-mono px-2 py-0.5 bg-violet-500/10 text-violet-700 dark:text-violet-300 rounded shrink-0 select-none">
+                  {baseQuantity !== undefined ? baseQuantity : Math.abs(item.quantity)}x
                 </span>
+              ) : (
+                <>
+                  <div className="flex items-center bg-gray-150/70 dark:bg-white/5 rounded-full p-0.5 shrink-0">
+                    <button onClick={() => onUpdateQuantity(index, item.quantity - 1)} className="w-7 h-7 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 dark:hover:bg-white/10 hover:text-red-500 active:scale-90 transition-all shrink-0" aria-label="Decrease quantity">
+                      <MinusIcon size="xs" />
+                    </button>
+                    <input
+                      type="text" inputMode="decimal" value={item.quantity || ''}
+                      onChange={(e) => { const v = parseInt(e.target.value.replace(/[^0-9.-]/g, '')); onUpdateQuantity(index, isNaN(v) ? 0 : v); }}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      style={{ width: `${Math.max(2.6, String(item.quantity || '').length + 1)}ch` }}
+                      className={cn('min-w-[24px] px-0.5 bg-transparent text-center text-[12px] font-bold font-mono focus:outline-none no-spinners', item.quantity < 0 ? 'text-red-500' : 'text-neutral-900 dark:text-white')}
+                    />
+                    <button onClick={() => onUpdateQuantity(index, item.quantity + 1)} className="w-7 h-7 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 dark:hover:bg-white/10 hover:text-primary active:scale-90 transition-all shrink-0" aria-label="Increase quantity">
+                      <PlusIcon size="xs" />
+                    </button>
+                  </div>
+
+                  {canGiveDiscount && (
+                    <button
+                      onClick={() => setShowDiscountInput(!showDiscountInput)}
+                      className={cn(
+                        'w-7 h-7 flex items-center justify-center text-[11px] font-bold leading-none rounded-full transition-colors',
+                        item.discount > 0 ? 'text-primary bg-emerald-500/10' : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/10 hover:text-primary'
+                      )}
+                      aria-label="Toggle discount"
+                    >
+                      %
+                    </button>
+                  )}
+                  {canGiveDiscount && item.discount > 0 && (
+                    <button
+                      onClick={clearItemDiscount}
+                      className="w-7 h-7 flex items-center justify-center text-primary hover:text-red-500 hover:bg-rose-500/10 rounded-full transition-colors"
+                      aria-label="Clear item discount"
+                    >
+                      <CloseIcon size="xs" />
+                    </button>
+                  )}
+                  {canEditPrice && (
+                    <button
+                      onClick={() => {
+                        setTempPrice(item.product.price.toString());
+                        setIsEditingPrice(!isEditingPrice);
+                      }}
+                      className={cn(
+                        'w-7 h-7 flex items-center justify-center rounded-full transition-colors',
+                        isEditingPrice ? 'text-primary bg-emerald-500/10' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10 hover:text-primary'
+                      )}
+                      aria-label="Edit price"
+                    >
+                      <EditIcon size="xs" />
+                    </button>
+                  )}
+                  <button
+                    onClick={() => onRemove(index)}
+                    className="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-rose-500/10 rounded-full transition-colors"
+                    title="Remove"
+                  >
+                    <TrashIcon size="xs" />
+                  </button>
+                </>
               )}
             </div>
-          )}
-        </div>
-
-        {/* Qty stepper */}
-        {(isNested || isFromBundle) ? (
-          <span className="text-[11px] font-bold font-mono px-2 py-0.5 bg-violet-500/10 text-violet-700 dark:text-violet-300 rounded shrink-0 self-center select-none">
-            {baseQuantity !== undefined ? baseQuantity : Math.abs(item.quantity)}x
-          </span>
-        ) : (
-          <div className="flex items-center self-center bg-gray-150/70 dark:bg-white/5 rounded-full p-0.5 shrink-0 transition-all">
-            <button onClick={() => onUpdateQuantity(index, item.quantity - 1)} className="w-11 h-11 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 dark:hover:bg-white/10 hover:text-red-500 active:scale-90 transition-all shrink-0" aria-label="Decrease quantity">
-              <MinusIcon size="xs" />
-            </button>
-            <input
-              type="text" inputMode="decimal" value={item.quantity || ''}
-              onChange={(e) => { const v = parseInt(e.target.value.replace(/[^0-9.-]/g, '')); onUpdateQuantity(index, isNaN(v) ? 0 : v); }}
-              onKeyDown={(e) => e.stopPropagation()}
-              style={{ width: `${Math.max(3, String(item.quantity || '').length + 1.2)}ch` }}
-              className={cn('min-w-[28px] px-1 bg-transparent text-center text-[12px] font-bold font-mono focus:outline-none no-spinners transition-all', item.quantity < 0 ? 'text-red-500' : 'text-neutral-900 dark:text-white')}
-            />
-            <button onClick={() => onUpdateQuantity(index, item.quantity + 1)} className="w-11 h-11 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 dark:hover:bg-white/10 hover:text-primary active:scale-90 transition-all shrink-0" aria-label="Increase quantity">
-              <PlusIcon size="xs" />
-            </button>
           </div>
-        )}
-
-        {/* Subtotal + Actions */}
-        <div className="flex flex-col items-end shrink-0 min-w-[50px]">
-          {!hidePrices && (
-            <span className={cn(
-              TYPOGRAPHY.money,
-              'text-[12.5px] leading-tight',
-              (item.quantity < 0 || item.subtotal < (item.product.cost * item.quantity)) && 'text-red-500'
-            )}>
-              {formatCurrency(item.subtotal, currency)}
-            </span>
-          )}
-          {!(isNested || isFromBundle) && (
-            <div className="flex items-center gap-2 mt-1">
-              {canGiveDiscount && (
-                <button
-                  onClick={() => setShowDiscountInput(!showDiscountInput)}
-                  className={cn(
-                    'w-11 h-11 flex items-center justify-center text-[11px] font-bold leading-none rounded-full transition-colors',
-                    item.discount > 0 ? 'text-primary bg-emerald-500/10' : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/10 hover:text-primary'
-                  )}
-                  aria-label="Toggle discount"
-                >
-                  %
-                </button>
-              )}
-              {canGiveDiscount && item.discount > 0 && (
-                <button
-                  onClick={clearItemDiscount}
-                  className="w-11 h-11 flex items-center justify-center text-primary hover:text-red-500 hover:bg-rose-500/10 rounded-full transition-colors"
-                  aria-label="Clear item discount"
-                >
-                  <CloseIcon size="xs" />
-                </button>
-              )}
-              {canEditPrice && (
-                <button
-                  onClick={() => {
-                    setTempPrice(item.product.price.toString());
-                    setIsEditingPrice(!isEditingPrice);
-                  }}
-                  className={cn(
-                    'w-11 h-11 flex items-center justify-center rounded-full transition-colors',
-                    isEditingPrice ? 'text-primary bg-emerald-500/10' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10 hover:text-primary'
-                  )}
-                  aria-label="Edit price"
-                >
-                  <EditIcon size="xs" />
-                </button>
-              )}
-              <button
-                onClick={() => onRemove(index)}
-                className="w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-rose-500/10 rounded-full transition-colors"
-                title="Remove"
-              >
-                <TrashIcon size="xs" />
-              </button>
-            </div>
-          )}
         </div>
       </div>
 

@@ -87,7 +87,7 @@ export function OrderSummaryItems({ checkoutCartItems, appBundles, showDiscount,
                 />
               </div>
               <div className="flex-1 min-w-0">
-                <p className={cn(TYPOGRAPHY.itemName, "uppercase truncate")}>{item.product.name}</p>
+                <p className={cn(TYPOGRAPHY.itemName, "uppercase break-words leading-snug")}>{item.product.name}</p>
                 {(item.selectedVariant || item.selectedVariantLabel || (item.selectedModifiers && item.selectedModifiers.length > 0)) && (
                   <div className="flex flex-col gap-0.5 my-1">
                     {(item.selectedVariantLabel || item.selectedVariant) && (
@@ -198,7 +198,7 @@ export function OrderSummaryItems({ checkoutCartItems, appBundles, showDiscount,
                 {b.items.map(({ item, originalIndex }) => (
                   <div key={originalIndex} className="flex flex-col text-[11px] text-neutral-800 dark:text-neutral-200 font-semibold">
                     <div className="flex justify-between items-center">
-                      <span className="flex items-center gap-1.5 truncate">- {b.bundleQty > 0 ? Math.round(Math.abs(item.quantity) / b.bundleQty) : Math.abs(item.quantity)} × {item.product.name}</span>
+                      <span className="flex items-start gap-1.5 break-words leading-snug">- {b.bundleQty > 0 ? Math.round(Math.abs(item.quantity) / b.bundleQty) : Math.abs(item.quantity)} × {item.product.name}</span>
                       <div className="flex items-center gap-1 shrink-0 ml-2">
                         {(item.selectedVariantLabel || item.selectedVariant) && (
                           <span className={cn(TYPOGRAPHY.sublabel, "text-[10px]")}>({item.selectedVariantLabel || item.selectedVariant})</span>

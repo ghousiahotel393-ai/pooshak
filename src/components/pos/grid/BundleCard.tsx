@@ -34,8 +34,10 @@ export const BundleCard = memo(
   }: BundleCardProps) {
     return (
       <div
-        className={`group relative bg-white dark:bg-surface rounded-md border border-neutral-200 dark:border-white/[0.08] overflow-hidden transition-colors hover:border-neutral-300 dark:hover:border-white/20 cursor-pointer shadow-none ${
-          bundleQty > 0 ? 'border-emerald-500/50 ring-1 ring-emerald-500/50 bg-emerald-500/[0.02]' : ''
+        className={`group relative bg-white dark:bg-surface rounded-md border overflow-hidden transition-colors cursor-pointer shadow-none ${
+          bundleQty > 0
+            ? 'border-emerald-600 dark:border-emerald-400 ring-2 ring-emerald-500/70 dark:ring-emerald-400/70 bg-emerald-500/[0.04]'
+            : 'border-neutral-200 dark:border-white/[0.08] hover:border-neutral-300 dark:hover:border-white/20'
         }`}
         style={{
           minHeight: (typeof window !== 'undefined' && window.innerWidth >= 1024)
@@ -147,7 +149,7 @@ export const BundleCard = memo(
         </div>
 
         <div className="p-2 space-y-0.5">
-          <h3 className={`font-medium text-neutral-900 dark:text-white tracking-[-0.01em] leading-tight line-clamp-2 ${isTouchMode ? 'text-[11px]' : 'text-[12px]'}`}>
+          <h3 className={`font-medium text-neutral-900 dark:text-white tracking-[-0.01em] leading-snug break-words ${isTouchMode ? 'text-[11px]' : 'text-[12px]'}`}>
             {displayName}
           </h3>
 

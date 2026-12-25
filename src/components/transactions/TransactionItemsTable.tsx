@@ -220,7 +220,7 @@ export function TransactionItemsTable({
               )}
             </div>
             <div className="min-w-0">
-              <span className="truncate block font-semibold text-[13px] text-neutral-900 dark:text-white">
+              <span className="block break-words leading-snug font-semibold text-[13px] text-neutral-900 dark:text-white">
                 {index + 1}. {item.product?.name || item.name || item.productName || "Item"}
               </span>
               {(item.selectedVariant || (item.selectedModifiers && item.selectedModifiers.length > 0) || item.serialNumber || (item.toppings && item.toppings.length > 0) || (item.displayToppings && item.displayToppings.length > 0)) && (

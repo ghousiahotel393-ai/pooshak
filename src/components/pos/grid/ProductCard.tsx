@@ -33,8 +33,10 @@ export const ProductCard = memo(function ProductCard({ product, onAddToCart, onU
       onClick={() => {
         onAddToCart(product);
       }}
-      className={`group relative bg-white dark:bg-surface rounded-md border border-neutral-200 dark:border-white/[0.08] overflow-hidden transition-colors hover:border-neutral-300 dark:hover:border-white/20 cursor-pointer shadow-none ${
-        cartQuantity !== 0 ? 'border-emerald-500/50 ring-1 ring-emerald-500/50 bg-emerald-500/[0.02]' : ''
+      className={`group relative bg-white dark:bg-surface rounded-md border overflow-hidden transition-colors cursor-pointer shadow-none ${
+        cartQuantity !== 0
+          ? 'border-emerald-600 dark:border-emerald-400 ring-2 ring-emerald-500/70 dark:ring-emerald-400/70 bg-emerald-500/[0.04]'
+          : 'border-neutral-200 dark:border-white/[0.08] hover:border-neutral-300 dark:hover:border-white/20'
       }`}
       style={{
         minHeight: `${cardMinHeight}px`,
@@ -117,7 +119,7 @@ export const ProductCard = memo(function ProductCard({ product, onAddToCart, onU
       </div>
 
       <div className="p-2 space-y-0.5">
-        <h3 className={`font-semibold text-neutral-900 dark:text-white tracking-[-0.01em] leading-snug break-words line-clamp-2 ${isTouchMode ? 'text-[12px]' : 'text-[13px]'}`}>
+        <h3 className={`font-semibold text-neutral-900 dark:text-white tracking-[-0.01em] leading-snug break-words ${isTouchMode ? 'text-[12px]' : 'text-[13px]'}`}>
           {product.name}
         </h3>
         <div className="flex items-center justify-between pt-0.5">
